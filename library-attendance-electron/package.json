@@ -1,0 +1,32 @@
+{
+  "name": "library-attendance-electron",
+  "version": "1.0.0",
+  "description": "Library Attendance Monitoring System with Barcode Scanning (MySQL)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.0",
+    "mysql2": "^3.6.0",
+    "jspdf": "^2.5.1",
+    "winston": "^3.11.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4"
+  },
+  "build": {
+    "appId": "com.yourcompany.library-attendance",
+    "productName": "Library Attendance",
+    "directories": {
+      "output": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "resources/icon.ico"
+    }
+  }
+}

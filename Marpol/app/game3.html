@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chief Engineer: STP Campaign</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans selection:bg-emerald-500 selection:text-slate-950">
+
+    <div class="max-w-4xl w-full bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 overflow-hidden">
+        
+        <div class="bg-gradient-to-r from-emerald-700 to-teal-800 p-6 flex justify-between items-center border-b border-slate-800">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-200 bg-emerald-950/60 px-2.5 py-1 rounded-full">Auxiliary Machinery Control</span>
+                <h1 class="text-2xl font-black tracking-tight mt-1">STP Operational Campaign</h1>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-emerald-200 uppercase font-semibold">Station Assigned</p>
+                <p class="text-sm font-mono font-bold text-white">Chief Engineer (CHENG)</p>
+            </div>
+        </div>
+
+        <div class="bg-slate-950 px-6 py-4 border-b border-slate-800/60 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3 w-full sm:w-auto">
+                <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Campaign Progress:</span>
+                <div class="flex-1 sm:w-32 bg-slate-800 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                    <div id="campaign-progress-bar" class="bg-emerald-500 h-full rounded transition-all duration-500" style="width: 20%"></div>
+                </div>
+                <span id="campaign-progress-text" class="text-xs font-mono font-bold text-emerald-400">Problem 1 of 5</span>
+            </div>
+            <div class="flex items-center space-x-6 font-mono text-sm">
+                <div>
+                    <span class="text-slate-400 text-xs uppercase block tracking-wider">Current Score</span>
+                    <span id="dashboard-score" class="text-lg font-bold text-amber-400">00 / 50</span>
+                </div>
+                <div class="border-l border-slate-800 h-8"></div>
+                <div>
+                    <span class="text-slate-400 text-xs uppercase block tracking-wider">Engine Status</span>
+                    <span id="dashboard-status" class="text-xs uppercase font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded block mt-0.5">Nominal</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-workspace" class="p-6 md:p-8 space-y-6">
+            
+            <div>
+                <h2 id="level-title" class="text-xl font-bold text-white tracking-tight flex items-center">
+                    </h2>
+                <p id="level-context" class="text-slate-400 text-sm mt-1">
+                    </p>
+            </div>
+
+            <div id="metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                </div>
+
+            <div id="status-panel" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center bg-slate-950 p-5 rounded-xl border border-slate-800">
+                </div>
+
+            <div class="bg-slate-850 p-5 rounded-xl border-l-4 border-emerald-500 space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-calculator text-emerald-400 mr-2"></i> Engineering Problem:
+                    </h3>
+                    <p id="problem-text" class="text-slate-300 text-sm mt-1 leading-relaxed">
+                        </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2">
+                    <div class="w-full sm:w-auto relative">
+                        <input 
+                            type="number" 
+                            id="calc-input" 
+                            step="0.01" 
+                            placeholder="00.0" 
+                            class="w-full sm:w-48 bg-slate-900 border-2 border-slate-700 rounded-xl px-4 py-3 font-mono text-xl text-center text-emerald-400 focus:outline-none focus:border-emerald-500 transition-all placeholder:text-slate-700 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        >
+                        <span id="input-unit" class="absolute right-4 top-3.5 font-bold text-sm text-slate-500">HOURS</span>
+                    </div>
+                    <button id="submit-val-btn" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-8 rounded-xl transition-all cursor-pointer tracking-wider uppercase text-sm">
+                        Submit Calculation
+                    </button>
+                    <button id="next-level-btn" class="hidden w-full sm:w-auto bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-black py-3.5 px-8 rounded-xl transition-all cursor-pointer tracking-wider uppercase text-sm flex items-center justify-center gap-2">
+                        Next Problem <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="results-panel" class="hidden p-5 rounded-xl border transition-all">
+                <div class="flex items-start space-x-4">
+                    <div id="result-icon-container" class="p-2.5 rounded-lg text-xl flex-shrink-0">
+                        <i id="result-icon" class="fa-solid"></i>
+                    </div>
+                    <div class="space-y-3 flex-1">
+                        <h4 id="result-title" class="text-lg font-bold"></h4>
+                        <div id="result-explanation" class="text-sm text-slate-300 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="victory-screen" class="hidden p-8 md:p-12 text-center space-y-6 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 to-slate-950">
+            <div class="w-24 h-24 bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-3xl font-black tracking-tight text-white">Campaign Completed!</h2>
+                <p class="text-emerald-400 font-mono font-bold text-sm tracking-wider uppercase">Rank Attained: Fleet Master Engineer</p>
+            </div>
+            <p class="text-slate-400 max-w-md mx-auto text-sm leading-relaxed">
+                All operational wastewater metrics, systems diagnostics, and environmental compliance procedures checked out successfully under your direct command. Excellent work, Chief!
+            </p>
+            <div class="bg-slate-900 border border-slate-800 px-8 py-4 rounded-xl font-mono">
+                <span class="text-xs text-slate-500 uppercase tracking-widest block">Final Engineering Evaluation Score</span>
+                <span id="final-score-display" class="text-4xl font-black text-amber-400 block mt-1">50 / 50</span>
+            </div>
+            <button id="restart-campaign-btn" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-8 rounded-xl transition-all cursor-pointer tracking-wider uppercase text-sm">
+                Restart Fleet Campaign
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // GAME LEVELS CONFIGURE DATA SET
+        const campaignLevels = [
+            {
+                levelNum: 1,
+                title: "Level 1: Primary Chamber Overflow",
+                context: "Direct overboard valves are locked out due to local port restrictions.",
+                unit: "HOURS",
+                checkAnswer: (val) => Math.abs(val - 16.8) <= 0.1,
+                hint: "Isolate inputs. Disregard Grey Water entirely since it's isolated. Divide the 1.4 m³ margin gap by your calculated hourly volume input (0.0833 m³/hr).",
+                metrics: [
+                    { label: "Vessel Complement", val: "40 Crew", color: "text-white" },
+                    { label: "Black Water Rate", val: "50 L/person/day", color: "text-purple-400" },
+                    { label: "Grey Water Rate", val: "120 L/person/day", color: "text-cyan-400" },
+                    { label: "Port Boundaries", val: "Inside Port Limits", badge: true }
+                ],
+                statusHtml: `
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Primary Chamber</span>
+                            <span class="text-purple-400 font-bold">60% Capacity</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-8 rounded-lg overflow-hidden border border-slate-700 p-1 flex">
+                            <div class="bg-gradient-to-r from-purple-600 to-purple-500 h-full rounded shadow-inner" style="width: 60%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                            <span>0.0 m³</span>
+                            <span>Total Vol: 3.5 m³</span>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 space-y-2 text-sm text-slate-300">
+                        <p class="font-semibold text-white flex items-center">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i> Current Status Report:
+                        </p>
+                        <p>Grey water has been successfully isolated and redirected to holding tanks, but <span class="text-purple-400 font-medium">black water is directly routing into the primary treatment chamber</span>.</p>
+                    </div>
+                `,
+                problem: "At the current generation rate, how many hours does the Chief Engineer have before the primary holding chamber reaches critical maximum capacity (100%) and risks backing up the cabin sewer mains?",
+                successLogs: `
+                    <p class="text-emerald-400 font-bold">■ AUTOMATION ENGINE DIAGNOSTICS:</p>
+                    <p>1. Daily Black Water Load = 40 Crew × 50 L = 2,000 Liters/day (2.0 m³/day)</p>
+                    <p>2. Hourly Volumetric Flow Rate = 2.0 m³ / 24 hours = 0.0833 m³/hour</p>
+                    <p>3. Available Chamber Margin = 40% Remaining × 3.5 m³ Total Vol = 1.4 m³</p>
+                    <p>4. Dynamic Margin Lifetime = 1.4 m³ / 0.0833 m³/hour = 16.8 Hours</p>
+                `
+            },
+            {
+                levelNum: 2,
+                title: "Level 2: Aeration Blower O2 Delivery",
+                context: "The primary chamber is secure, but biological parameters show BOD loading spikes.",
+                unit: "M³/HR",
+                checkAnswer: (val) => Math.abs(val - 16.3) <= 0.1,
+                hint: "Formula: Flow = O2 Demand / (Density × 0.23). Substitute 4.5 / (1.2 × 0.23).",
+                metrics: [
+                    { label: "Target O2 Demand", val: "4.5 kg/hr", color: "text-emerald-400" },
+                    { label: "O2 Mass In Air", val: "23% by weight", color: "text-amber-400" },
+                    { label: "Air Base Density", val: "1.2 kg/m³", color: "text-cyan-400" },
+                    { label: "Aerator Status", val: "BOD Spiking", alertBadge: true }
+                ],
+                statusHtml: `
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Oxygen Saturation</span>
+                            <span class="text-amber-400 font-bold">Critical Low</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-8 rounded-lg overflow-hidden border border-slate-700 p-1 flex">
+                            <div class="bg-gradient-to-r from-amber-600 to-rose-500 h-full rounded shadow-inner" style="width: 33%"></div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 space-y-2 text-sm text-slate-300">
+                        <p class="font-semibold text-white flex items-center">
+                            <i class="fa-solid fa-wind text-cyan-400 mr-2"></i> Biomass Oxygen Dynamics:
+                        </p>
+                        <p>Aerobic microbes require minimum dissolved oxygen feeds to digest volatile waste compounds efficiently before delivery limits clear.</p>
+                    </div>
+                `,
+                problem: "What is the minimum volumetric air flow rate capacity required for the blower in cubic meters per hour (m³/hr)? Formula: Flow = O2 Demand / (Density × 0.23)",
+                successLogs: `
+                    <p class="text-emerald-400 font-bold">■ BLOWER PERFORMANCE COEFFICIENTS:</p>
+                    <p>1. Target Net Oxygen Required = 4.5 kg/hr</p>
+                    <p>2. Oxygen Content per kg Air = 0.23 kg O2 / kg Air</p>
+                    <p>3. Mass Flow Target = 4.5 / 0.23 = 19.565 kg Air/hr</p>
+                    <p>4. Volumetric Conversion = 19.565 kg/hr / 1.2 kg/m³ = 16.3 m³/hr</p>
+                `
+            },
+            {
+                levelNum: 3,
+                title: "Level 3: Sludge Return Ratio (RAS)",
+                context: "Configure your Return Activated Sludge loop to stabilize microbial communities.",
+                unit: "M³/HR",
+                checkAnswer: (val) => Math.abs(val - 0.86) <= 0.05 || Math.abs(val - 0.9) <= 0.05,
+                hint: "Formula: Qr = Q × [X / (Xr - X)]. Use 2.0 × [3000 / (10000 - 3000)].",
+                metrics: [
+                    { label: "Influent Flow (Q)", val: "2.0 m³/hr", color: "text-purple-400" },
+                    { label: "Target MLVSS (X)", val: "3,000 mg/L", color: "text-emerald-400" },
+                    { label: "Return Sludge (Xr)", val: "10,000 mg/L", color: "text-cyan-400" },
+                    { label: "Pump Loop", val: "RAS Active", badge: true }
+                ],
+                statusHtml: `
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Microbial Balance Ratio</span>
+                            <span class="text-emerald-400 font-bold">Awaiting Input</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-8 rounded-lg overflow-hidden border border-slate-700 p-1 flex">
+                            <div class="bg-emerald-500 h-full rounded shadow-inner" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 space-y-2 text-sm text-slate-300">
+                        <p class="font-semibold text-white flex items-center">
+                            <i class="fa-solid fa-bacteria text-emerald-400 mr-2"></i> Biomass Recirculation Loop:
+                        </p>
+                        <p>To retain stable mixed liquor volatile suspended solids (MLVSS) in the reactor, underflow sludge concentrations must match internal discharge dynamics.</p>
+                    </div>
+                `,
+                problem: "Calculate the required Return Sludge Flow Rate (Qr) in cubic meters per hour (m³/hr) using: Qr = Q × [X / (Xr - X)]",
+                successLogs: `
+                    <p class="text-emerald-400 font-bold">■ RAS FLOW CONTROL LOGS:</p>
+                    <p>1. Concentration Difference (Xr - X) = 10,000 - 3,000 = 7,000 mg/L</p>
+                    <p>2. Proportional Multiplication Ratio = 3,000 / 7,000 = 0.4285</p>
+                    <p>3. Qr Flow Calculation = 2.0 m³/hr × 0.4285 = 0.857 m³/hr (Acceptable: ~0.86 or 0.9)</p>
+                `
+            },
+            {
+                levelNum: 4,
+                title: "Level 4: Chemical Dosing (Chlorination)",
+                context: "Effluent is reaching the disinfection contact manifold before internal dump tanks clear.",
+                unit: "GRAMS",
+                checkAnswer: (val) => Math.abs(val - 34.0) <= 0.1,
+                hint: "Multiply Total Daily Volume (6.8 m³) by Target Dosage (5.0 mg/L). Note: 1 mg/L = 1 gram per cubic meter.",
+                metrics: [
+                    { label: "Total Daily Flow", val: "6.8 m³/day", color: "text-cyan-400" },
+                    { label: "Target Dosage", val: "5.0 mg/L", color: "text-purple-400" },
+                    { label: "Chemical Stock", val: "NaOCl Liquid", color: "text-white" },
+                    { label: "Stage Room", val: "Disinfection Tank", badge: true }
+                ],
+                statusHtml: `
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Pathogen Mitigation</span>
+                            <span class="text-teal-400 font-bold">Ready to Inject</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-8 rounded-lg overflow-hidden border border-slate-700 p-1 flex">
+                            <div class="bg-teal-500 h-full rounded shadow-inner" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 space-y-2 text-sm text-slate-300">
+                        <p class="font-semibold text-white flex items-center">
+                            <i class="fa-solid fa-flask text-purple-400 mr-2"></i> Chemical Treatment Feed:
+                        </p>
+                        <p>Environmental standards demand strict disinfection compliance targets before any high-purity water can be stored inside deep storage vessels.</p>
+                    </div>
+                `,
+                problem: "How many total grams (g) of pure chlorine must be injected into the system over the course of a single day?",
+                successLogs: `
+                    <p class="text-emerald-400 font-bold">■ INJECTION CALCULATOR SUMMARY:</p>
+                    <p>1. 5.0 mg/L is exactly equivalent to 5.0 grams per cubic meter (g/m³)</p>
+                    <p>2. Mass Calculation = 6.8 m³/day × 5.0 g/m³ = 34.0 grams of pure Cl₂/day</p>
+                `
+            },
+            {
+                levelNum: 5,
+                title: "Level 5: Overboard Discharge Pump Run-Time",
+                context: "Port limits clear! Deep ocean territorial boundary criteria verified.",
+                unit: "HOURS",
+                checkAnswer: (val) => Math.abs(val - 0.94) <= 0.05 || Math.abs(val - 0.9) <= 0.05,
+                hint: "Convert 5.1 m³ to Liters (5,100 L). Divide by 1.5 L/s to find total seconds. Then convert seconds into fractional hours (seconds / 3600).",
+                metrics: [
+                    { label: "Clean Holding Vol", val: "5.1 m³", color: "text-cyan-400" },
+                    { label: "Pump Flow Rating", val: "1.5 Liters/sec", color: "text-purple-400" },
+                    { label: "Vessel Coordinates", val: "International Waters", badge: true },
+                    { label: "Safety System", val: "Valves Open", badge: true }
+                ],
+                statusHtml: `
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Holding Tank Status</span>
+                            <span class="text-cyan-400 font-bold">Full Storage</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-8 rounded-lg overflow-hidden border border-slate-700 p-1 flex">
+                            <div class="bg-gradient-to-r from-cyan-600 to-teal-500 h-full rounded shadow-inner" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 space-y-2 text-sm text-slate-300">
+                        <p class="font-semibold text-white flex items-center">
+                            <i class="fa-solid fa-ship text-amber-400 mr-2"></i> Discharge Matrix Clearance:
+                        </p>
+                        <p>Automated high-capacity discharge loops are unlocked. Safely purge clean holdings to restore complete system headroom capacity.</p>
+                    </div>
+                `,
+                problem: "How many hours will it take to run the holding tank completely dry at maximum operational throughput capacity?",
+                successLogs: `
+                    <p class="text-emerald-400 font-bold">■ FLOW AND DISCHARGE SYSTEM LOGS:</p>
+                    <p>1. Total Volume = 5.1 cubic meters = 5,100 Liters</p>
+                    <p>2. Time required in seconds = 5,100 L / 1.5 L/sec = 3,400 seconds</p>
+                    <p>3. Time in decimal hours = 3,400 / 3,600 sec/hr = 0.944 Hours (~0.94 or 0.9)</p>
+                `
+            }
+        ];
+
+        // STATE MANAGER
+        let gameState = {
+            currentLevelIndex: 0,
+            score: 0,
+            hasEarnedPointsForCurrentLevel: true
+        };
+
+        // DOM ELEMENTS REFERENCE
+        const gameWorkspace = document.getElementById('game-workspace');
+        const victoryScreen = document.getElementById('victory-screen');
+        const levelTitle = document.getElementById('level-title');
+        const levelContext = document.getElementById('level-context');
+        const metricsGrid = document.getElementById('metrics-grid');
+        const statusPanel = document.getElementById('status-panel');
+        const problemText = document.getElementById('problem-text');
+        const calcInput = document.getElementById('calc-input');
+        const inputUnit = document.getElementById('input-unit');
+        const submitBtn = document.getElementById('submit-val-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        const resultsPanel = document.getElementById('results-panel');
+        const resultIconContainer = document.getElementById('result-icon-container');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const resultExplanation = document.getElementById('result-explanation');
+        const progressBar = document.getElementById('campaign-progress-bar');
+        const progressText = document.getElementById('campaign-progress-text');
+        const dashboardScore = document.getElementById('dashboard-score');
+        const dashboardStatus = document.getElementById('dashboard-status');
+        const finalScoreDisplay = document.getElementById('final-score-display');
+        const restartBtn = document.getElementById('restart-campaign-btn');
+
+        // INITIALIZATION RUNTIME
+        function initLevel() {
+            const currentLevel = campaignLevels[gameState.currentLevelIndex];
+            
+            // UI Header updates
+            progressText.innerText = `Problem ${currentLevel.levelNum} of 5`;
+            progressBar.style.width = `${(currentLevel.levelNum / 5) * 100}%`;
+            dashboardScore.innerText = `${gameState.score < 10 ? '0' : ''}${gameState.score} / 50`;
+            dashboardStatus.className = "text-xs uppercase font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded block mt-0.5";
+            dashboardStatus.innerText = "Nominal";
+
+            // Level Text Context Elements
+            levelTitle.innerHTML = `<i class="fa-solid fa-gear text-emerald-400 mr-2 animate-spin-slow"></i> ${currentLevel.title}`;
+            levelContext.innerText = currentLevel.context;
+            problemText.innerText = currentLevel.problem;
+            inputUnit.innerText = currentLevel.unit;
+            
+            // Clean Interactive Inputs
+            calcInput.value = '';
+            calcInput.disabled = false;
+            submitBtn.classList.remove('hidden');
+            nextLevelBtn.classList.add('hidden');
+            resultsPanel.classList.add('hidden');
+
+            // Reset Level Points tracking states
+            gameState.hasEarnedPointsForCurrentLevel = true;
+
+            // Generate Dynamic Metrics Content Cards
+            metricsGrid.innerHTML = '';
+            currentLevel.metrics.forEach(metric => {
+                const wrapper = document.createElement('div');
+                wrapper.className = "bg-slate-850 p-4 rounded-xl border border-slate-800 flex flex-col justify-center";
+                
+                if(metric.badge) {
+                    wrapper.innerHTML = `
+                        <span class="text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-2 rounded text-center uppercase tracking-wide">
+                            <i class="fa-solid fa-anchor mr-1"></i> ${metric.label}
+                        </span>`;
+                } else if(metric.alertBadge) {
+                    wrapper.innerHTML = `
+                        <span class="text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2 py-2 rounded text-center uppercase tracking-wide">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> ${metric.label}
+                        </span>`;
+                } else {
+                    wrapper.innerHTML = `
+                        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">${metric.label}</p>
+                        <p class="text-2xl font-mono font-bold ${metric.color} mt-1">${metric.val}</p>
+                    `;
+                }
+                metricsGrid.appendChild(wrapper);
+            });
+
+            // Populate Status Window Element Layouts
+            statusPanel.innerHTML = currentLevel.statusHtml;
+        }
+
+        // INTERACTION EVALUATOR
+        submitBtn.addEventListener('click', function() {
+            const userInput = parseFloat(calcInput.value);
+            const currentLevel = campaignLevels[gameState.currentLevelIndex];
+
+            if (isNaN(userInput)) {
+                alert('Please enter a valid numeric value before verifying telemetry.');
+                return;
+            }
+
+            const isCorrect = currentLevel.checkAnswer(userInput);
+
+            // Wipe previous diagnostic styling flags
+            resultsPanel.className = "p-5 rounded-xl border transition-all ";
+            resultIconContainer.className = "p-2.5 rounded-lg text-xl flex-shrink-0 ";
+
+            if (isCorrect) {
+                // Award points only for first-attempt success
+                if(gameState.hasEarnedPointsForCurrentLevel) {
+                    gameState.score += 10;
+                    dashboardScore.innerText = `${gameState.score < 10 ? '0' : ''}${gameState.score} / 50`;
+                }
+
+                resultsPanel.classList.add('bg-emerald-950/40', 'border-emerald-500/50');
+                resultIconContainer.classList.add('bg-emerald-500/20', 'text-emerald-400');
+                resultIcon.className = "fa-solid fa-square-poll-horizontal";
+                resultTitle.className = "text-lg font-bold text-emerald-400";
+                resultTitle.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Calculation Verified (+10 Pts)`;
+                
+                resultExplanation.innerHTML = `
+                    <p>Excellent data management, Chief Engineer. Your projection is mathematically sound and logs perfectly into the system.</p>
+                    <div class="bg-slate-950/60 p-4 rounded-lg border border-slate-800/80 font-mono text-xs space-y-2 mt-3 text-slate-400">
+                        ${currentLevel.successLogs}
+                    </div>
+                `;
+
+                // Switch CTA Input State
+                calcInput.disabled = true;
+                submitBtn.classList.add('hidden');
+                nextLevelBtn.classList.remove('hidden');
+                dashboardStatus.className = "text-xs uppercase font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded block mt-0.5";
+                dashboardStatus.innerText = "Cleared";
+
+            } else {
+                // Penalize point gains for failures on this level module
+                gameState.hasEarnedPointsForCurrentLevel = false;
+
+                resultsPanel.classList.add('bg-rose-950/40', 'border-rose-500/50');
+                resultIconContainer.classList.add('bg-rose-500/20', 'text-rose-400');
+                resultIcon.className = "fa-solid fa-radiation";
+                resultTitle.className = "text-lg font-bold text-rose-400";
+                resultTitle.innerText = "Critical Math Discrepancy: Control Warning Alert";
+                
+                resultExplanation.innerHTML = `
+                    <p>Your logged value of <span class="text-rose-400 font-bold">${userInput}</span> deviates from the actual rate parameters. Recalculate variables using fluid volumetric dynamics immediately.</p>
+                    <p class="mt-2 text-xs text-slate-400"><strong>Hint:</strong> ${currentLevel.hint}</p>
+                `;
+                
+                dashboardStatus.className = "text-xs uppercase font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded block mt-0.5";
+                dashboardStatus.innerText = "Warning Alert";
+            }
+
+            resultsPanel.classList.remove('hidden');
+            resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        // PROGRESS STEPPING ACTIONS
+        nextLevelBtn.addEventListener('click', function() {
+            if (gameState.currentLevelIndex < campaignLevels.length - 1) {
+                gameState.currentLevelIndex++;
+                initLevel();
+            } else {
+                // Show Campaign Completion
+                gameWorkspace.classList.add('hidden');
+                victoryScreen.classList.remove('hidden');
+                finalScoreDisplay.innerText = `${gameState.score} / 50`;
+            }
+        });
+
+        // RESTART REPLAY TRIGGERS
+        restartBtn.addEventListener('click', function() {
+            gameState.currentLevelIndex = 0;
+            gameState.score = 0;
+            victoryScreen.classList.add('hidden');
+            gameWorkspace.classList.remove('hidden');
+            initLevel();
+        });
+
+        // RUN ENGINE ON DOM LOAD
+        window.addEventListener('DOMContentLoaded', initLevel);
+    </script>
+</body>
+</html>

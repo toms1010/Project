@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4 Pics 1 Word - MARPOL Challenge</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#003b73,#00a8cc);
+    color:white;
+    text-align:center;
+}
+
+.game{
+    max-width:900px;
+    margin:30px auto;
+    padding:25px;
+    background:rgba(0,0,0,0.35);
+    border-radius:20px;
+    box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+#level{
+    font-size:24px;
+    font-weight:bold;
+}
+
+.pics{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+    margin:20px 0;
+}
+
+.pic{
+    height:180px;
+    background:white;
+    color:#003b73;
+    border-radius:15px;
+    font-size:60px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    box-shadow:0 5px 10px rgba(0,0,0,0.3);
+    transition:transform 0.3s;
+}
+
+.pic:hover{
+    transform:scale(1.05);
+}
+
+.pic span{
+    font-size:16px;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+.answer-box{
+    margin:20px 0;
+    font-size:32px;
+    letter-spacing:10px;
+    font-weight:bold;
+}
+
+input{
+    width:70%;
+    max-width:400px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    text-align:center;
+}
+
+button{
+    margin:10px 5px;
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:#ffd60a;
+    color:#003b73;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#ffb703;
+}
+
+#message{
+    font-size:22px;
+    font-weight:bold;
+    margin-top:15px;
+}
+
+#hint{
+    color:#ffe066;
+    font-size:18px;
+}
+
+.win{
+    animation:pop 0.6s ease;
+}
+
+@keyframes pop{
+    0%{transform:scale(0.5);}
+    100%{transform:scale(1);}
+}
+
+@media(max-width:600px){
+    .pics{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+    <h1>⚓ 4 Pics 1 Word - MARPOL Challenge</h1>
+    <p id="level">Level 1</p>
+
+    <div class="pics" id="pics"></div>
+
+    <div class="answer-box" id="answerBox"></div>
+
+    <input type="text" id="guessInput" placeholder="Enter your answer">
+    <br>
+
+    <button onclick="checkAnswer()">Submit</button>
+    <button onclick="showHint()">Hint</button>
+
+    <p id="message"></p>
+    <p id="hint"></p>
+</div>
+
+<script>
+
+const levels = [
+
+{
+    "word":"SEWAGE",
+    "pics":[
+        ["toilet.png","Toilet Waste"],
+        ["dirty water.png","Cleaning Water"],
+        ["sewage.png","Ship Discharge"],
+        ["pollution.png","Marine Pollution"]
+    ],
+    hint:"Annex IV focuses on wastewater from ships."
+},
+
+{
+    word:"GARBAGE",
+    pics:[
+        ["🍎","Food Waste"],
+        ["🗑️","Domestic Waste"],
+        ["⚙️","Operational Waste"],
+        ["🎣","Fishing Gear"]
+    ],
+    hint:"Annex V aims to reduce waste dumped into the sea."
+},
+
+{
+    word:"PLASTIC",
+    pics:[
+        ["🛍️","Plastic Bag"],
+        ["🪢","Synthetic Rope"],
+        ["🎣","Fishing Net"],
+        ["🚫","Totally Prohibited"]
+    ],
+    hint:"This material is prohibited from being discharged into the sea."
+},
+
+{
+    word:"EMISSION",
+    pics:[
+        ["💨","Smoke"],
+        ["🛳️","Ship Engine"],
+        ["🌫️","Air Pollution"],
+        ["🔥","Incineration"]
+    ],
+    hint:"Annex VI controls air pollution from ships."
+}
+
+];
+
+let currentLevel = 0;
+
+function loadLevel(){
+
+    const level = levels[currentLevel];
+
+    document.getElementById("level").innerHTML =
+    "Level " + (currentLevel + 1) + " of " + levels.length;
+
+    document.getElementById("guessInput").value = "";
+    document.getElementById("message").innerHTML = "";
+    document.getElementById("hint").innerHTML = "";
+
+    let picsHTML = "";
+
+    level.pics.forEach(pic=>{
+        picsHTML += `
+        <div class="pic">
+            <div>${pic[0]}</div>
+            <span>${pic[1]}</span>
+        </div>
+        `;
+    });
+
+    document.getElementById("pics").innerHTML = picsHTML;
+
+    let blanks = "";
+    for(let i=0;i<level.word.length;i++){
+        blanks += "_ ";
+    }
+
+    document.getElementById("answerBox").innerHTML = blanks;
+}
+
+function checkAnswer(){
+
+    let answer =
+    document.getElementById("guessInput").value
+    .trim()
+    .toUpperCase();
+
+    let correct = levels[currentLevel].word;
+
+    if(answer === correct){
+
+        document.getElementById("message").innerHTML =
+        "✅ Correct Answer!";
+
+        setTimeout(()=>{
+
+            currentLevel++;
+
+            if(currentLevel < levels.length){
+
+                loadLevel();
+
+            }else{
+
+                document.querySelector(".game").innerHTML = `
+                <div class="win">
+                    <h1>🏆 CONGRATULATIONS!</h1>
+                    <h2>You Completed All 4 Levels</h2>
+                    <p>You successfully answered all MARPOL-related puzzles.</p>
+
+                    <h3>Answers:</h3>
+                    <p>Level 1: SEWAGE</p>
+                    <p>Level 2: GARBAGE</p>
+                    <p>Level 3: PLASTIC</p>
+                    <p>Level 4: EMISSION</p>
+
+                    <button onclick="location.reload()">
+                        Play Again
+                    </button>
+                </div>
+                `;
+            }
+
+        },1000);
+
+    }else{
+
+        document.getElementById("message").innerHTML =
+        "❌ Wrong Answer. Try Again!";
+    }
+}
+
+function showHint(){
+    document.getElementById("hint").innerHTML =
+    "💡 Hint: " + levels[currentLevel].hint;
+}
+
+loadLevel();
+
+</script>
+
+</body>
+</html>

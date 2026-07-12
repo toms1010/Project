@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shark Attack: Maritime Defense</title>
+    <style>
+        :root {
+            --danger: #e74c3c;
+            --ship-white: #ecf0f1;
+            --deep-ocean: #002b36;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: white;
+            /* Background aligned to the right */
+            background: #001a20 url('bgsea.png') no-repeat right center fixed;
+            background-size: cover;
+        }
+
+        .ocean-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(0, 43, 54, 0.2) 0%, rgba(0, 18, 22, 0.7) 100%);
+            z-index: -1;
+            animation: tide 10s infinite ease-in-out;
+        }
+
+        @keyframes tide {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* --- NEW BACK BUTTON STYLE --- */
+        #back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 200; /* High z-index to sit above overlays */
+            background: rgba(0, 43, 54, 0.6);
+            color: var(--ship-white);
+            border: 2px solid var(--ship-white);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        #back-btn:hover {
+            background: var(--ship-white);
+            color: var(--deep-ocean);
+            transform: translateX(-3px);
+            box-shadow: 0 0 15px rgba(236, 240, 241, 0.4);
+        }
+        /* ----------------------------- */
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3); 
+        }
+
+        .stage {
+            position: relative;
+            width: 80%;
+            max-width: 800px;
+            height: 200px;
+            margin: 20px auto;
+            border-bottom: 4px solid rgba(255,255,255,0.2);
+            overflow: hidden;
+            border-radius: 0 0 20px 20px;
+        }
+
+        /* Mascot moved to the RIGHT */
+        #mascot {
+            position: absolute;
+            right: 30px;
+            bottom: 20px;
+            width: 120px;
+            z-index: 10;
+            transition: all 0.5s ease;
+            mix-blend-mode: multiply; 
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));
+        }
+
+        /* Shark moved to the LEFT (starts off-screen) */
+        #shark {
+            position: absolute;
+            left: -250px; 
+            bottom: 10px;
+            width: 220px;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+            /* Flip the shark image so it faces right */
+            transform: scaleX(-1);
+            mix-blend-mode: multiply;
+        }
+
+        /* Shark swimming bobbing animation (keeping the flip) */
+        .shark-swim {
+            animation: bob 3s infinite ease-in-out;
+        }
+
+        @keyframes bob {
+            0%, 100% { transform: translateY(0) scaleX(-1); }
+            50% { transform: translateY(-15px) scaleX(-1); }
+        }
+
+        #hint-display {
+            font-style: italic;
+            color: #f1f7f7;
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            max-width: 80%;
+            background: rgba(0,0,0,0.4);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        #word-display {
+            font-size: 2.8rem;
+            letter-spacing: 10px;
+            margin: 15px 0;
+            font-family: 'Courier New', Courier, monospace;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 8px;
+            max-width: 700px;
+            padding: 15px;
+        }
+
+        button.letter {
+            padding: 12px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--ship-white);
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--deep-ocean);
+            box-shadow: 0 4px 0 #bdc3c7;
+            transition: 0.1s;
+        }
+
+        button.letter:hover { background: #fff; transform: translateY(-2px); }
+        button.letter:active { transform: translateY(2px); box-shadow: none; }
+
+        button.letter:disabled {
+            background: #7f8c8d;
+            box-shadow: none;
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .status { font-size: 1.3rem; height: 35px; margin-bottom: 10px; color: #c6c4ba; font-weight: bold; }
+
+        .blood-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(139, 0, 0, 0.2) 0%, rgba(139, 0, 0, 0.8) 100%);
+            display: none;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .btn-action {
+            padding: 15px 40px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="back-btn" onclick="goBack()">
+        &#8592; Return to Port
+    </button>
+
+    <div class="blood-screen" id="death-overlay"></div>
+    <div class="ocean-overlay"></div>
+
+    <div class="game-container">
+        <h1 style="margin-bottom: 0; letter-spacing: 2px;">MARPOL MASTER</h1>
+        <p style="margin-top: 5px; opacity: 0.8;">The Predator approaches from the Port side!</p>
+        
+        <div class="stage">
+            <img src="shark.png" id="shark" class="shark-swim" alt="Shark" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2865/2865779.png'">
+            
+            <img src="mascot.png" id="mascot" alt="Ship/Mascot" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2040/2040738.png'">
+        </div>
+
+        <div id="hint-display">Loading Mission...</div>
+        <div id="word-display">_ _ _ _ _</div>
+        
+        <div class="status" id="message">Scan for threats. Input a code letter.</div>
+        
+        <div class="keyboard" id="keyboard"></div>
+        <button id="reset-btn" class="btn-action" style="display:none;" onclick="initGame()">REDEPLOY VESSEL</button>
+    </div>
+
+    <script>
+        // --- NEW BACK FUNCTION ---
+        function goBack() {
+            // This attempts to go to the previous page in browser history.
+            // If you want to link to a specific file (e.g., menu.html), use:
+            // window.location.href = "menu.html";
+            window.history.back();
+        }
+
+        const missionData = [
+            { word: "PLASTICS", hint: "Annex V prohibited item that never decomposes." },
+            { word: "SCRUBBER", hint: "Equipment used to remove sulfur from exhaust gases." },
+            { word: "SLUDGE", hint: "Waste oil collected in the engine room." },
+            { word: "BALLAST", hint: "Water used for stability, regulated by the BWM Convention." },
+            { word: "Sediments", hint: "What is the term for matter that has settled out of Ballast Water within a ship?" },
+            { word: "BUNKER", hint: "The fuel oil supplied to a ship." },
+            { word: "MARPOL", hint: "The main international convention for preventing marine pollution." },
+            { word: "GARBAGE", hint: "General waste regulated under Annex V." }
+        ];
+
+        let selectedWord = "";
+        let guessedLetters = [];
+        let mistakes = 0;
+        const maxMistakes = 6;
+
+        function initGame() {
+            const data = missionData[Math.floor(Math.random() * missionData.length)];
+            selectedWord = data.word.toUpperCase();
+            document.getElementById("hint-display").innerText = "INTEL: " + data.hint;
+            
+            guessedLetters = [];
+            mistakes = 0;
+            
+            document.getElementById("message").innerText = "Scan for threats. Input a code letter.";
+            document.getElementById("message").style.color = "#f1c40f";
+            document.getElementById("reset-btn").style.display = "none";
+            document.getElementById("keyboard").style.display = "grid";
+            document.getElementById("death-overlay").style.display = "none";
+            
+            const mascot = document.getElementById("mascot");
+            mascot.style.transform = "rotate(0deg) scale(1)";
+            mascot.style.opacity = "1";
+
+            updateSharkPosition();
+            createKeyboard();
+            updateDisplay();
+        }
+
+        function createKeyboard() {
+            const keyboard = document.getElementById("keyboard");
+            keyboard.innerHTML = "";
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+                const btn = document.createElement("button");
+                btn.innerText = letter;
+                btn.classList.add("letter");
+                btn.onclick = () => handleGuess(letter, btn);
+                keyboard.appendChild(btn);
+            });
+        }
+
+        function handleGuess(letter, btn) {
+            btn.disabled = true;
+            if (selectedWord.includes(letter)) {
+                guessedLetters.push(letter);
+                document.getElementById("message").innerText = "HIT! The shark hesitates.";
+                document.getElementById("message").style.color = "#2ecc71";
+            } else {
+                mistakes++;
+                updateSharkPosition();
+                document.getElementById("message").innerText = "MISS! Predator approaching!";
+                document.getElementById("message").style.color = "#e74c3c";
+            }
+            updateDisplay();
+            checkGameStatus();
+        }
+
+        function updateSharkPosition() {
+            const shark = document.getElementById("shark");
+            // Positions adjusted for Left side approach
+            const positions = ["-250px", "20px", "100px", "200px", "300px", "400px", "500px"];
+            
+            if(mistakes < positions.length) {
+                shark.style.left = positions[mistakes];
+            }
+        }
+
+        function updateDisplay() {
+            const display = selectedWord.split("").map(l => {
+                return guessedLetters.includes(l) ? l : "_";
+            }).join(" ");
+            document.getElementById("word-display").innerText = display;
+        }
+
+        function checkGameStatus() {
+            if (!document.getElementById("word-display").innerText.includes("_")) {
+                document.getElementById("message").innerText = "AREA CLEAR. MISSION SUCCESSFUL.";
+                document.getElementById("message").style.color = "#2ecc71";
+                endGame();
+            } else if (mistakes >= maxMistakes) {
+                document.getElementById("message").innerText = `CRITICAL FAILURE! Target: ${selectedWord}`;
+                document.getElementById("death-overlay").style.display = "block";
+                
+                // Mascot on the right sinks
+                document.getElementById("mascot").style.transform = "translateY(50px) rotate(15deg)";
+                document.getElementById("mascot").style.opacity = "0";
+                
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById("keyboard").style.display = "none";
+            document.getElementById("reset-btn").style.display = "inline-block";
+        }
+
+        initGame();
+    </script>
+</body>
+</html>

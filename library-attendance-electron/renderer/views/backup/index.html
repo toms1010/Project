@@ -1,0 +1,29 @@
+<div class="card shadow-sm">
+  <div class="card-header bg-white">
+    <h5 class="mb-0"><i class="bi bi-database me-2"></i>Database Backup & Restore</h5>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="p-3 border rounded text-center">
+          <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
+          <h6 class="mt-2">Create Backup</h6>
+          <p class="text-muted small">Generate a full SQL dump of the database</p>
+          <button class="btn btn-primary" id="backupBtn">
+            <i class="bi bi-download me-1"></i> Backup Now
+          </button>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-3 border rounded text-center">
+          <i class="bi bi-cloud-arrow-down fs-1 text-warning"></i>
+          <h6 class="mt-2">Restore from Backup</h6>
+          <p class="text-muted small">Upload a .sql file to restore the database</p>
+          <button class="btn btn-warning" id="restoreBtn">
+            <i class="bi bi-upload me-1"></i> Restore
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
